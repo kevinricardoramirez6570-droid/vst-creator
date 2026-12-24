@@ -1,0 +1,73 @@
+name: Build littlekievv VST3
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: littlekievv-vst3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake (Windows VST3)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build VST3
+        run: cmake --build build --config Release --target littlekievv_VST3 -j 4
+      - name: Build Windows Installer (.exe)
+        shell: pwsh
+        run: |
+          @'
+          [Setup]
+          AppName=littlekievv
+          AppVersion=1.0.0
+          AppPublisher=littlekievv
+          DefaultDirName={commoncf64}\VST3
+          DisableDirPage=no
+          DefaultGroupName=littlekievv
+          OutputDir=dist
+          OutputBaseFilename=littlekievv_Setup
+          Compression=lzma2
+          SolidCompression=yes
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          PrivilegesRequired=admin
+
+          [Files]
+          Source: "build\littlekievv_artefacts\Release\VST3\littlekievv.vst3\*"; DestDir: "{app}\littlekievv.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Messages]
+          FinishedLabel=littlekievv VST3 se ha instalado correctamente.%n%nAbre tu DAW y vuelve a escanear tus plugins VST3.
+          '@ | Set-Content -Path installer_windows.iss -Encoding UTF8
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer_windows.iss
+      - name: Upload Windows VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlekievv-Windows-VST3
+          path: littlekievv-vst3/build/littlekievv_artefacts/Release/VST3/littlekievv.vst3
+      - name: Upload Windows Installer (.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlekievv-Windows-Installer-EXE
+          path: littlekievv-vst3/dist/littlekievv_Setup.exe
+
+  build-macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: littlekievv-vst3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake (macOS VST3)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - name: Build VST3
+        run: cmake --build build --config Release --target littlekievv_VST3 -j 4
+      - name: Upload macOS VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlekievv-macOS-VST3
+          path: littlekievv-vst3/build/littlekievv_artefacts/Release/VST3/littlekievv.vst3
