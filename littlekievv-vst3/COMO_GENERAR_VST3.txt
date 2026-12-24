@@ -1,0 +1,28 @@
+LITTLEKIEVV - COMO GENERAR EL INSTALADOR .EXE Y EL ARCHIVO .VST3
+================================================================
+
+Esta carpeta contiene el codigo real C++ (JUCE 8) + el script de
+instalador de Windows (Inno Setup) para crear littlekievv_Setup.exe.
+
+------------------------------------------------------------------
+OPCION 1 (SIN INSTALAR NADA EN TU PC): GITHUB ACTIONS EN LA NUBE
+------------------------------------------------------------------
+1. Crea un repositorio gratis en https://github.com y sube TODO este
+   contenido (incluyendo la carpeta .github).
+2. Entra a la pestana "Actions" -> "Build littlekievv VST3" -> Run.
+3. En unos 5 minutos te dejara descargar directamente:
+   - littlekievv-Windows-Installer-EXE -> littlekievv_Setup.exe
+   - littlekievv-Windows-VST3          -> littlekievv.vst3
+   - littlekievv-macOS-VST3            -> littlekievv.vst3 (Mac)
+
+------------------------------------------------------------------
+OPCION 2: COMPILAR EN TU PC WINDOWS
+------------------------------------------------------------------
+1. Instala Git, CMake, Visual Studio 2022 (C++) e Inno Setup 6.
+2. Haz doble clic en COMPILAR_WINDOWS.bat
+3. Te creara:
+   - build\littlekievv_artefacts\Release\VST3\littlekievv.vst3
+   - dist\littlekievv_Setup.exe
+
+Al ejecutar littlekievv_Setup.exe se instala directo en:
+  C:\Program Files\Common Files\VST3\littlekievv.vst3

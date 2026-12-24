@@ -1,10 +1,9 @@
 cmake_minimum_required(VERSION 3.22)
-project(littlekievv VERSION 1.0.0)
+project(littlekievv VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Point JUCE_DIR to your local JUCE clone, or let FetchContent pull JUCE 8
 include(FetchContent)
 FetchContent_Declare(
   JUCE
@@ -36,11 +35,13 @@ target_compile_definitions(littlekievv
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
+        JUCE_MODAL_LOOPS_PERMITTED=0
 )
 
 target_link_libraries(littlekievv
     PRIVATE
         juce::juce_audio_utils
+        juce::juce_audio_formats
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags

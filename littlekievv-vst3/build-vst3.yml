@@ -1,0 +1,44 @@
+name: Build littlekievv VST3
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake (Windows VST3)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build VST3
+        run: cmake --build build --config Release --target littlekievv_VST3 -j 4
+      - name: Build Windows Installer (.exe)
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer_windows.iss
+      - name: Upload Windows VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlekievv-Windows-VST3
+          path: build/littlekievv_artefacts/Release/VST3/littlekievv.vst3
+      - name: Upload Windows Installer (.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlekievv-Windows-Installer-EXE
+          path: dist/littlekievv_Setup.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake (macOS VST3)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - name: Build VST3
+        run: cmake --build build --config Release --target littlekievv_VST3 -j 4
+      - name: Upload macOS VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: littlekievv-macOS-VST3
+          path: build/littlekievv_artefacts/Release/VST3/littlekievv.vst3
